@@ -1,0 +1,25 @@
+{
+  "active": [
+    "<link rel=stylesheet href='$direct'>",
+    "<LINK MEDIA='all' REL='Stylesheet' href=$mirror>",
+    "<link rel='style&#115;heet' href='$mirror' data-note='a > b'>"
+  ],
+  "inactive": [
+    "<!-- <link rel='stylesheet' href='$direct'> -->",
+    "<script>const link = \"<link rel='stylesheet' href='$direct'>\"</script>",
+    "<template><template></template><link rel='stylesheet' href='$mirror'></template>",
+    "<noscript><link rel='stylesheet' href='$mirror'></noscript>",
+    "<textarea><link rel='stylesheet' href='$direct'></textarea>",
+    "<svg><link rel='stylesheet' href='$mirror'></svg>",
+    "<div data-preview=\"<link rel='stylesheet' href='$direct'>\"></div>",
+    "<link rel='stylesheet' disabled='false' href='$direct'>",
+    "<link rel='alternate stylesheet' href='$direct'>",
+    "<link rel='preload' as='style' href='$mirror'>",
+    "<link rel='stylesheet&nbsp;preload' href='$mirror'>",
+    "<link rel='stylesheet' media='print' href='$direct'>",
+    "<link rel='stylesheet' media='(min-width: 80rem)' href='$mirror'>",
+    "<link rel='stylesheet' type='text/plain' href='$mirror'>",
+    "<base href='https://elsewhere.example/'><link rel='stylesheet' href='$mirror'>",
+    "<link rel='stylesheet' href='https://elsewhere.example$mirror'>"
+  ]
+}

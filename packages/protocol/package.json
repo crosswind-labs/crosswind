@@ -1,0 +1,48 @@
+{
+  "name": "@crosswindcss/protocol",
+  "version": "0.1.0",
+  "description": "Content-compiled CSS protocol: build-time className catalog, snapshot, stylesheet, and manifest.",
+  "type": "module",
+  "sideEffects": false,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./webhook": {
+      "types": "./server/webhook.d.ts",
+      "default": "./server/webhook.mjs"
+    }
+  },
+  "files": [
+    "src",
+    "server",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs && tsc --noEmit",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check ."
+  },
+  "devDependencies": {
+    "oxfmt": "0.71.0",
+    "typescript": "7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/protocol"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/protocol#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

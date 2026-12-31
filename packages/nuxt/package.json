@@ -1,0 +1,47 @@
+{
+  "name": "@crosswindcss/nuxt",
+  "version": "0.1.0",
+  "description": "Nuxt adapter for Crosswind stylesheets and signed publication notifications.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@crosswindcss/cloud": "workspace:*"
+  },
+  "devDependencies": {
+    "h3": "1.15.11",
+    "oxfmt": "0.71.0"
+  },
+  "scripts": {
+    "format": "oxfmt --write .",
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "h3": "^1.15.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/nuxt"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/nuxt#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

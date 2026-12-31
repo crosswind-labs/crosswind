@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "site": "notes",
+  "siteId": 1,
+  "contentRevision": "managed-1",
+  "sourceSequence": 1,
+  "publishing": true,
+  "documents": [
+    {"id":"1","type":"page","blocks":["field/note","field/hero"],"candidates":["lg:py-24"]},
+    {"id":"2","type":"page","blocks":["field/note"],"candidates":[]}
+  ]
+}

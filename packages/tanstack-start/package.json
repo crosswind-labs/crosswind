@@ -1,0 +1,43 @@
+{
+  "name": "@crosswindcss/tanstack-start",
+  "version": "0.1.0",
+  "description": "TanStack Start server loader and signed publication receiver for Crosswind stylesheets.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@crosswindcss/cloud": "workspace:*"
+  },
+  "devDependencies": {
+    "oxfmt": "0.71.0"
+  },
+  "scripts": {
+    "format": "oxfmt --write .",
+    "test": "node --test test/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/tanstack-start"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/tanstack-start#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  }
+}

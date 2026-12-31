@@ -1,0 +1,43 @@
+{
+  "name": "@crosswindcss/sveltekit",
+  "version": "0.1.0",
+  "description": "SvelteKit adapter for Crosswind stylesheets and signed publication notifications.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@crosswindcss/cloud": "workspace:*"
+  },
+  "devDependencies": {
+    "oxfmt": "0.71.0"
+  },
+  "scripts": {
+    "format": "oxfmt --write .",
+    "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/sveltekit"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/sveltekit#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

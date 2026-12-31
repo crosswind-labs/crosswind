@@ -1,0 +1,61 @@
+{
+  "name": "@crosswindcss/host",
+  "version": "0.1.0",
+  "description": "Content-compiled CSS host: releases, durable jobs, and stylesheet publication.",
+  "type": "module",
+  "license": "BUSL-1.1",
+  "engines": {
+    "node": "^24.15.0 || >=26"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./package": {
+      "types": "./src/artifacts.d.ts",
+      "default": "./src/artifacts.mjs"
+    },
+    "./host": {
+      "types": "./src/host.d.ts",
+      "default": "./src/host.mjs"
+    }
+  },
+  "files": [
+    "src",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "bin": {
+    "crosswind-host": "bin/crosswind-host.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1152.0",
+    "@crosswindcss/compiler": "workspace:*",
+    "@crosswindcss/protocol": "workspace:*",
+    "@crosswindcss/publisher": "workspace:*",
+    "autoprefixer": "^10.4.0",
+    "parse5": "8.1.1",
+    "postcss": "^8.4.38",
+    "postgres": "3.4.9",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "tailwindcss": "3.4.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/host"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/host#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

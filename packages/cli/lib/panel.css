@@ -1,0 +1,35 @@
+body { margin: 0; background: #f9fafb; color: #1f2a36; font: 15px/1.5 system-ui, sans-serif; }
+.lab { max-width: 1400px; margin: auto; padding: 0 clamp(16px, 4vw, 64px) 36px; }
+.lab > header, .brand, .group, .proof > div { display: flex; align-items: center; gap: 10px; }
+.lab > header { padding: 20px 0; border-bottom: 1px solid #dce2e6; margin-bottom: 28px; }
+.brand { color: #113431; font-size: 21px; font-weight: 680; letter-spacing: -.7px; }
+.lab > header a { display: none; }
+.lab > header span, .lab > header code, .hint, .controls p, .controls dt { color: #536272; font-size: 14px; }
+.lab > header code { margin-left: auto; font-size: 12px; }
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 30px; }
+.hint { margin: 15px 4px; }
+.controls { border-left: 1px solid #dce2e6; padding-left: 26px; }
+.controls h2 { font-size: 19px; line-height: 1.25; letter-spacing: -.5px; font-weight: 650; }
+.controls p { margin: 8px 0 12px; }
+.controls button { display: block; flex: 1; width: 100%; cursor: pointer; border: 1px solid #c6cfd7; border-radius: 8px; background: white; padding: 9px 5px; font-weight: 550; font-size: 14px; }
+.controls button:disabled { opacity: .5; cursor: default; }
+.controls button:hover:enabled { border-color: #1c625a; }
+.controls button[aria-pressed] { color: white; background: #164f4a; border-color: #164f4a; }
+.controls button[formaction$="/rename"] { background: none; border: none; text-decoration: underline; text-underline-offset: 3px; }
+.group { margin: 10px 0; }
+.controls section { border-top: 1px solid #dce2e6; margin-top: 18px; padding-top: 20px; }
+.controls dl { display: grid; grid-template-columns: auto 1fr; gap: 6px; margin-top: 16px; }
+.controls dd { text-align: right; font-variant-numeric: tabular-nums; }
+.controls a { text-decoration: underline; }
+.proof { background: #e9eef1; padding: 12px; border-radius: 8px; margin: 14px 0; }
+.proof > div { justify-content: space-between; padding: 2px 0; }
+.proof code, .delta code { font-size: 12px; }
+.delta code { display: block; }
+.controls [role=alert] { background: #ffecd9; color: #7c3216; padding: 14px; border-radius: 8px; margin-top: 12px; }
+@media (max-width: 850px) {
+  .desk { grid-template-columns: 1fr; gap: 10px; }
+  .controls { border: none; padding: 0; }
+  .lab > header { margin-bottom: 16px; }
+  .lab > header span { display: none; }
+  .lab > header a { display: inline; text-decoration: underline; font-size: 13px; }
+}

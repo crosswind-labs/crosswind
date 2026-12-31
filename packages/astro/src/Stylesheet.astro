@@ -1,0 +1,8 @@
+---
+import type { Stylesheet } from "@crosswindcss/cloud/frontend";
+interface Props {
+  crosswind: { stylesheet(): Promise<Stylesheet> };
+}
+const { href } = await Astro.props.crosswind.stylesheet();
+---
+<link is:inline rel="stylesheet" href={href} />

@@ -1,0 +1,60 @@
+{
+  "name": "@crosswindcss/next",
+  "version": "0.2.0",
+  "description": "Next.js adapter for Crosswind stylesheets and cache webhooks.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/CrosswindStyles.mjs"
+    },
+    "./mode": {
+      "types": "./src/mode.d.cts",
+      "default": "./src/mode.cjs"
+    },
+    "./cloud": {
+      "types": "./src/cloud.d.ts",
+      "default": "./src/cloud.mjs"
+    },
+    "./delivery": {
+      "types": "./src/delivery.d.ts",
+      "default": "./src/delivery.mjs"
+    },
+    "./live": {
+      "types": "./src/live.d.ts",
+      "default": "./src/LiveStyles.mjs"
+    }
+  },
+  "files": [
+    "src",
+    "DELIVERY.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@crosswindcss/cloud": "workspace:*",
+    "@crosswindcss/protocol": "workspace:*",
+    "server-only": "0.0.1"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "next": ">=16.0.0",
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/next"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/next#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

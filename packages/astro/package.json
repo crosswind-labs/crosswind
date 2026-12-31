@@ -1,0 +1,44 @@
+{
+  "name": "@crosswindcss/astro",
+  "version": "0.1.0",
+  "description": "Astro adapter for Crosswind stylesheets and signed publication notifications.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./Stylesheet.astro": "./src/Stylesheet.astro"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@crosswindcss/cloud": "workspace:*"
+  },
+  "devDependencies": {
+    "oxfmt": "0.71.0"
+  },
+  "scripts": {
+    "format": "oxfmt --write .",
+    "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/astro"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/astro#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

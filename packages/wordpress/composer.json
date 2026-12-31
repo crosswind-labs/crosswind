@@ -1,0 +1,19 @@
+{
+  "name": "crosswind/wordpress",
+  "description": "Export published block names, variants and CSS classes from WordPress for Crosswind.",
+  "type": "library",
+  "license": "Apache-2.0",
+  "support": {
+    "source": "https://github.com/crosswind-labs/crosswind-wordpress",
+    "issues": "https://github.com/crosswind-labs/crosswind-wordpress/issues",
+    "security": "https://github.com/crosswind-labs/crosswind-wordpress/security/policy"
+  },
+  "require": {
+    "php": ">=8.2"
+  },
+  "autoload": {
+    "psr-4": {
+      "Crosswind\\WordPress\\": "src/"
+    }
+  }
+}

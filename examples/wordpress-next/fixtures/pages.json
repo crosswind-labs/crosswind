@@ -1,0 +1,14 @@
+{
+  "coast": {
+    "title": "Low tide at Otter Point",
+    "blocks": [{ "name": "field/note", "text": "Between the basalt shelves, the tide leaves a second shoreline. Look for small green anemones in the shaded pools." }]
+  },
+  "grove": {
+    "title": "The cedar grove",
+    "blocks": [{ "name": "field/note", "text": "The trail follows the creek before it climbs. At the fork, take the boardwalk past the fallen cedar." }]
+  },
+  "ridge": {
+    "title": "Over the ridge",
+    "blocks": [{ "name": "field/note", "text": "From the last switchback you can see the islands on a clear morning." }]
+  }
+}

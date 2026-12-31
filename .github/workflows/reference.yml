@@ -1,0 +1,57 @@
+name: WordPress and Next.js
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [dev, main]
+    tags: ['**']
+  workflow_dispatch:
+    inputs:
+      registry:
+        type: boolean
+        default: false
+        description: Also test the published versions on npm and Packagist
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  reference:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - name: Install WordPress prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-mysql php-curl php-mbstring php-zip php-xml composer unzip
+          php -r 'exit(extension_loaded("mysqli") && extension_loaded("curl") ? 0 : 1);'
+          docker info > /dev/null
+      - run: pnpm install --frozen-lockfile
+      - name: Test package archives in an empty directory
+        run: node scripts/test-reference.mjs --install-browser --bundle
+      - name: Test published packages in another empty directory
+        if: inputs.registry
+        run: node scripts/test-reference.mjs --registry
+      - name: Keep revision and delivery evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: wordpress-next-${{ github.sha }}
+          path: |
+            examples/wordpress-next/test-results/*.json
+            examples/wordpress-next/test-results/*.tar.gz
+          if-no-files-found: warn
+          retention-days: 14

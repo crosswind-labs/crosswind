@@ -1,0 +1,53 @@
+{
+  "name": "@crosswindcss/cloud",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Server-side client and signed receiver for the Crosswind managed CSS API.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./frontend": {
+      "types": "./src/frontend.d.ts",
+      "default": "./src/frontend.mjs"
+    },
+    "./delivery": {
+      "types": "./src/delivery.d.ts",
+      "default": "./src/delivery.mjs"
+    },
+    "./fallback": {
+      "types": "./src/fallback.d.ts",
+      "default": "./src/fallback.mjs"
+    }
+  },
+  "files": [
+    "src",
+    "FALLBACK.md",
+    "PAGES.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@crosswindcss/protocol": "workspace:*"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/cloud"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/cloud#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "name": "@crosswindcss/cms",
+  "version": "0.2.0",
+  "description": "Crosswind utilities for published content inventories, durable synchronization and compiler selectors.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./source": {
+      "types": "./src/source.d.ts",
+      "default": "./src/source.mjs"
+    },
+    "./wordpress": {
+      "types": "./src/wordpress.d.ts",
+      "default": "./src/wordpress.mjs"
+    },
+    "./selector": {
+      "types": "./src/selector.d.cts",
+      "default": "./src/selector.cjs"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@crosswindcss/cloud": "workspace:*",
+    "@crosswindcss/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "oxfmt": "0.71.0"
+  },
+  "scripts": {
+    "format": "oxfmt --write .",
+    "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/cms"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/cms#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

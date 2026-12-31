@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "steward": "Crosswind Labs",
+  "defaultLicense": "Apache-2.0",
+  "serviceLicense": "BUSL-1.1",
+  "changeLicense": "Apache-2.0",
+  "changeAfterYears": 2,
+  "packages": {
+    "packages/astro": "Apache-2.0",
+    "packages/cli": "Apache-2.0",
+    "packages/cloak": "BUSL-1.1",
+    "packages/cloud": "Apache-2.0",
+    "packages/cms": "Apache-2.0",
+    "packages/compiler": "BUSL-1.1",
+    "packages/contentful": "Apache-2.0",
+    "packages/host": "BUSL-1.1",
+    "packages/next": "Apache-2.0",
+    "packages/nuxt": "Apache-2.0",
+    "packages/payload": "Apache-2.0",
+    "packages/protocol": "Apache-2.0",
+    "packages/publisher": "Apache-2.0",
+    "packages/react-router": "Apache-2.0",
+    "packages/remix": "Apache-2.0",
+    "packages/sanity": "Apache-2.0",
+    "packages/storyblok": "Apache-2.0",
+    "packages/strapi": "Apache-2.0",
+    "packages/sveltekit": "Apache-2.0",
+    "packages/tanstack-start": "Apache-2.0",
+    "packages/wordpress": "Apache-2.0"
+  }
+}

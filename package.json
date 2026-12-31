@@ -1,0 +1,18 @@
+{
+  "name": "crosswind",
+  "private": true,
+  "description": "Compile one Tailwind stylesheet from a build-time className catalog and CMS content.",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.16.1",
+  "scripts": {
+    "test": "pnpm -r --if-present test",
+    "test:release": "node --test scripts/test-release.mjs",
+    "release:prepare": "node scripts/release.mjs prepare",
+    "release:verify": "node scripts/release.mjs verify",
+    "license:check": "node scripts/sync-license.mjs --check",
+    "license:sync": "node scripts/sync-license.mjs --write"
+  }
+}

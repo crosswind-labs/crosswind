@@ -1,0 +1,56 @@
+{
+  "name": "@crosswindcss/compiler",
+  "version": "0.2.0",
+  "description": "Compile one stylesheet from a candidate list. Tailwind is the reference compiler.",
+  "type": "module",
+  "license": "BUSL-1.1",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/compile.mjs"
+    },
+    "./managed": {
+      "types": "./src/managed.d.ts",
+      "default": "./src/managed.mjs"
+    }
+  },
+  "files": [
+    "src",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@crosswindcss/protocol": "workspace:*",
+    "@tailwindcss/line-clamp": "0.4.4",
+    "acorn": "^8.19.2",
+    "autoprefixer": "^10.4.0",
+    "cssnano": "10.3.0",
+    "esbuild": "0.28.2",
+    "postcss": "^8.5.35",
+    "postcss-value-parser": "4.2.0",
+    "tailwindcss": "3.4.4",
+    "tailwindcss-v4": "npm:tailwindcss@4.3.5"
+  },
+  "bin": {
+    "crosswind-compiler": "bin/crosswind-compiler.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/compiler"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/compiler#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

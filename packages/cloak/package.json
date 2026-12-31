@@ -1,0 +1,54 @@
+{
+  "name": "@crosswindcss/cloak",
+  "version": "0.1.0",
+  "description": "Cloak block adapter for Crosswind. Selects build-time catalog entries from saved blocks.",
+  "type": "module",
+  "license": "BUSL-1.1",
+  "engines": {
+    "node": "^24.15.0 || >=26"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/compiler.d.ts",
+      "default": "./src/compiler.mjs"
+    },
+    "./select": {
+      "types": "./src/select.d.ts",
+      "default": "./src/select.mjs"
+    },
+    "./candidates": {
+      "types": "./src/content-candidates.d.ts",
+      "default": "./src/content-candidates.mjs"
+    },
+    "./variants": {
+      "types": "./src/variant-entries.d.ts",
+      "default": "./src/variant-entries.mjs"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@crosswindcss/compiler": "workspace:*",
+    "@crosswindcss/host": "workspace:*",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/cloak"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/cloak#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

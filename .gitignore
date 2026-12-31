@@ -1,0 +1,10 @@
+node_modules/
+.pnpm-store/
+target/
+catalog.json
+!packages/cli/demo/catalog.json
+*.tsbuildinfo
+.DS_Store
+
+# Private managed-service planning
+/docs/MANAGED-SERVICE-ARCHITECTURE.md

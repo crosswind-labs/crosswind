@@ -1,0 +1,12 @@
+.packages/
+.packages-*/
+node_modules/
+.local/
+.crosswind/
+.next*/
+vendor/
+public/crosswind-assets/
+public/source/
+.env*
+!.env.example
+test-results/

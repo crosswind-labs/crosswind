@@ -1,0 +1,52 @@
+{
+  "name": "@crosswindcss/publisher",
+  "version": "0.1.0",
+  "description": "Immutable CSS publishing for Crosswind, with interchangeable storage and manifest adapters.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./manifest": {
+      "types": "./src/Manifest.d.ts",
+      "default": "./src/Manifest.mjs"
+    },
+    "./webhook": {
+      "types": "./src/RevalidationWebhook.d.ts",
+      "default": "./src/RevalidationWebhook.mjs"
+    },
+    "./dva": {
+      "types": "./src/dva.d.ts",
+      "default": "./src/dva.mjs"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1152.0",
+    "@crosswindcss/protocol": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/publisher"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/publisher#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

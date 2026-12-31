@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@source "../.crosswind/dev.txt";
+
+@theme {
+  --color-paper: #f3efdf;
+  --color-ink: #153737;
+}

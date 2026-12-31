@@ -1,0 +1,54 @@
+{
+  "name": "@crosswindcss/cli",
+  "version": "0.2.0",
+  "description": "Build and compare Tailwind CSS from a CMS inventory. Optionally connect a publishing service.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./lib/local.d.mts",
+      "default": "./lib/local.mjs"
+    },
+    "./config": {
+      "types": "./lib/config.d.mts",
+      "default": "./lib/config.mjs"
+    }
+  },
+  "license": "Apache-2.0",
+  "bin": {
+    "crosswind": "bin/crosswind.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin",
+    "demo",
+    "lib",
+    "skills",
+    "LOCAL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@crosswindcss/cloud": "workspace:*",
+    "@crosswindcss/protocol": "workspace:*",
+    "acorn": "^8.15.0",
+    "postcss": "^8.5.31",
+    "postcss-selector-parser": "^6.1.6"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosswind-labs/crosswind.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/crosswind-labs/crosswind/tree/main/packages/cli#readme",
+  "bugs": {
+    "url": "https://github.com/crosswind-labs/crosswind/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

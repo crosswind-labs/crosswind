@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [dev, main]
+    tags: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Replace obsolete PR runs without cancelling a merge, tag or manual run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  framework-consumer:
+    if: github.event.pull_request.draft != true
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [astro, sveltekit, nuxt, react-router, remix, tanstack-start]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: scripts/test-framework-package.mjs
+      - run: node scripts/test-framework-package.mjs ${{ matrix.framework }}
+      - run: node scripts/test-framework-package.mjs ${{ matrix.framework }} --host
+
+  node:
+    if: github.event.pull_request.draft != true
+    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: crosswind
+          POSTGRES_PASSWORD: crosswind
+          POSTGRES_DB: crosswind_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U crosswind -d crosswind_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm license:check
+      - run: pnpm test
+        env:
+          CROSSWIND_TEST_POSTGRES: postgres://crosswind:crosswind@127.0.0.1:5432/crosswind_test
+          PLATFORM_TEST_DATABASE_URL: postgres://crosswind:crosswind@127.0.0.1:5432/crosswind_test
+      - run: node scripts/test-cms-packages.mjs
+      - run: node --test scripts/test-provider.test.mjs
+      - run: node scripts/test-delivery-package.mjs --install-browser
+      - run: php packages/wordpress/test/delivery.php
+      - run: pnpm test:release
+      - run: php packages/wordpress/test/blocks.php
+      - run: php -d memory_limit=96M packages/wordpress/test/size.php
+      - run: php packages/wordpress/test/managed.php
+      - run: php packages/wordpress/test/incremental.php
+      - run: node scripts/test-next-package.mjs
+      - run: node scripts/test-next-package.mjs --host
+      - run: node scripts/test-adapter-types.mjs
+      - run: node scripts/test-compiler-package.mjs --audit
+
+  crosswind-local:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/cli/demo/lock.json
+      - run: npm install --prefix "$RUNNER_TEMP/scanner" --ignore-scripts --no-audit --no-fund @crosswindcss/tailpack@0.1.0
+      - run: echo "$RUNNER_TEMP/scanner/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: node scripts/test-local-package.mjs --install-browser

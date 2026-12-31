@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "site": "example",
+  "siteId": 1,
+  "publishing": true,
+  "sourceSequence": 1,
+  "contentRevision": "edit-1",
+  "documents": [
+    { "type": "page", "id": "home", "blocks": ["hero"], "candidates": [] },
+    { "type": "page", "id": "about", "blocks": ["faq"], "candidates": [] }
+  ]
+}
