@@ -1,3 +1,4 @@
+import { WordPressInventories, readWordPressResponse } from "./wordpress-inventory.mjs";
 import { SupersededError } from "./repository.mjs";
 import { siteIdentifier } from "./security.mjs";
 
@@ -7,7 +8,7 @@ class HttpIntegration {
     this.environment = environment;
     this.fetcher = fetcher;
   }
-  async request(url, options = {}) {
+  async request(url, options = {}, decode) {
     const response = await this.fetcher(url, {
       ...options,
       redirect: "error",
@@ -16,6 +17,7 @@ class HttpIntegration {
         : AbortSignal.timeout(30_000),
       headers: {
         ...this.environment.credentials.contentHeaders,
+        ...options.headers,
         "X-Crosswind-Token": this.environment.credentials.token,
         ...(options.body ? { "Content-Type": "application/json" } : {}),
       },
@@ -31,19 +33,45 @@ class HttpIntegration {
         },
       );
     }
-    return response.json();
+    return decode ? decode(response) : response.json();
   }
+}
+
+export function httpContentSources(fetcher) {
+  const inventories = new WordPressInventories();
+  return (environment) => new HttpContentSource(environment, { fetch: fetcher, inventories });
 }
 
 /** Reads opaque documents. CMS-specific parsing belongs to the adapter/selector. */
 export class HttpContentSource extends HttpIntegration {
   #siteId;
+  #inventories;
+  constructor(environment, options = {}) {
+    super(environment, options);
+    this.#inventories = options.inventories ?? new WordPressInventories();
+  }
   async snapshot({ signal } = {}) {
-    const snapshot = await this.request(this.environment.content_url, {
-      signal,
-    });
+    const env = this.environment;
+    const snapshot = env.credentials.wordpressInventory
+      ? await this.#inventories.snapshot(
+          env,
+          (cursor) => this.request(env.content_url, {
+            signal,
+            headers: {
+              "X-Crosswind-Inventory": "wordpress-v1",
+              ...(cursor ? { "X-Crosswind-Base": cursor } : {}),
+            },
+          }, readWordPressResponse),
+          (value) => this.#validate(value),
+          signal,
+        )
+      : this.#validate(await this.request(env.content_url, { signal }));
+    this.#siteId = snapshot.siteId;
+    return snapshot;
+  }
+  #validate(snapshot) {
     if (
-      snapshot.version !== 1 ||
+      snapshot?.version !== 1 ||
       siteIdentifier(snapshot.siteId) !==
         siteIdentifier(this.environment.site_id) ||
       snapshot.site !== this.environment.project ||
@@ -55,7 +83,6 @@ export class HttpContentSource extends HttpIntegration {
       throw new Error(
         "Content inventory does not match the configured publishing environment.",
       );
-    this.#siteId = snapshot.siteId;
     return snapshot;
   }
   async invalidate(operation, { signal } = {}) {
