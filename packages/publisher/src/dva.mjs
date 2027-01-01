@@ -26,7 +26,7 @@ function parseCssUrl(value, base) {
  * @param {(event: import("./dva.d.ts").PublicationIdentity) => Promise<import("./dva.d.ts").CrosswindManifest>} read
  * @param {(manifest: import("./dva.d.ts").CrosswindManifest) => Promise<boolean>} verify
  */
-export function crosswindAssets(read, verify) {
+function verifiedStylesheet(read, verify) {
   if (typeof read !== "function") {
     throw new TypeError("crosswindAssets requires a manifest reader function.");
   }
@@ -44,11 +44,13 @@ export function crosswindAssets(read, verify) {
         "Crosswind stylesheet is not ready for this publication.",
       );
     }
-    const manifest = await read(event);
+    // A reader may reuse and update its cached manifest while verification awaits I/O.
+    const manifest = Object.freeze({ ...(await read(event)) });
     const url = parseCssUrl(manifest?.cssUrl);
     if (
       !url ||
-      !SHA256_HEX.test(manifest.hash ?? "") ||
+      !nonempty(manifest.hash) ||
+      !SHA256_HEX.test(manifest.hash) ||
       manifest.version !== 1 ||
       manifest.site !== event.site ||
       manifest.release !== event.release ||
@@ -59,8 +61,18 @@ export function crosswindAssets(read, verify) {
         "Crosswind stylesheet is not ready for this publication.",
       );
     }
-    return { css: { url: manifest.cssUrl, hash: manifest.hash } };
+    return {
+      manifest,
+      assets: Object.freeze({
+        css: Object.freeze({ url: manifest.cssUrl, hash: manifest.hash }),
+      }),
+    };
   };
+}
+
+export function crosswindAssets(read, verify) {
+  const prepare = verifiedStylesheet(read, verify);
+  return async (event) => (await prepare(event)).assets;
 }
 
 /**
@@ -78,7 +90,8 @@ export function verifyCrosswindStylesheet(options = {}) {
 
   return async (manifest) => {
     const url = parseCssUrl(manifest?.cssUrl, options.baseUrl);
-    if (!url || !SHA256_HEX.test(manifest?.hash ?? "")) return false;
+    if (!url || !nonempty(manifest.hash) || !SHA256_HEX.test(manifest.hash))
+      return false;
     if (allowed && !allowed.has(url.origin)) return false;
 
     const response = await http(url, {
@@ -118,7 +131,7 @@ export function prepareCrosswindPublication(options) {
       fetch: options.fetch,
       timeoutMs: options.timeoutMs,
     });
-  const prepareAssets = crosswindAssets(options.readManifest, verify);
+  const prepareStylesheet = verifiedStylesheet(options.readManifest, verify);
 
   return async (event) => {
     if (
@@ -136,30 +149,27 @@ export function prepareCrosswindPublication(options) {
       };
     }
 
-    const assets = await prepareAssets(event);
-    const payload = await options.prepareData(event, assets);
+    const { assets, manifest } = await prepareStylesheet(event);
+    const payload = await options.prepareData(event, assets, manifest);
 
-    if (mode === "route" && payload.routes) {
-      const routes = Object.create(null);
+    // Snapshot commits can include route updates too.
+    const routes = payload.routes ? Object.create(null) : undefined;
+    if (payload.routes) {
       for (const [path, entry] of Object.entries(payload.routes)) {
         if (entry === null) {
           routes[path] = null;
         } else {
+          const css = entry.assets?.css;
+          if (css && (css.url !== assets.css.url || css.hash !== assets.css.hash)) {
+            throw new Error("Route CSS differs from the verified stylesheet.");
+          }
           routes[path] = {
             ...entry,
             revision: entry.revision ?? event.revision,
-            assets: entry.assets ?? assets,
+            assets: { ...entry.assets, ...assets },
           };
         }
       }
-      return {
-        site: event.site,
-        release: event.release,
-        revision: event.revision,
-        data: payload.data,
-        assets,
-        routes,
-      };
     }
 
     return {
@@ -168,7 +178,7 @@ export function prepareCrosswindPublication(options) {
       revision: event.revision,
       data: payload.data,
       assets,
-      ...(payload.routes !== undefined ? { routes: payload.routes } : {}),
+      ...(routes ? { routes } : {}),
     };
   };
 }

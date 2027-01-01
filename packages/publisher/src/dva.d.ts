@@ -17,7 +17,7 @@ export type AssetPointer = {
 };
 
 export type CrosswindAssets = {
-  css: AssetPointer;
+  readonly css: Readonly<AssetPointer>;
 };
 
 export type PublicationIdentity = {
@@ -31,12 +31,12 @@ export type DvaPublicationEvent = PublicationIdentity & {
   id: string;
   sequence: number;
   action: "publish" | "unpublish" | "delete" | "move";
-  paths: string[];
-  changes: Array<{
+  paths: readonly string[];
+  changes: ReadonlyArray<{
     source: string;
     kind: string;
     id: string;
-    locale?: string;
+    locale?: string | undefined;
   }>;
 };
 
@@ -63,13 +63,14 @@ export type VerifyCrosswindStylesheetOptions = {
 export type PrepareCrosswindPublicationOptions<T, R = T> = {
   mode?: "snapshot" | "route";
   readManifest: (event: DvaPublicationEvent) => Promise<CrosswindManifest>;
-  verify?: (manifest: CrosswindManifest) => Promise<boolean>;
+  verify?: (manifest: Readonly<CrosswindManifest>) => Promise<boolean>;
   allowedOrigins?: readonly string[];
   fetch?: typeof fetch;
   timeoutMs?: number;
   prepareData: (
     event: DvaPublicationEvent,
     assets: CrosswindAssets,
+    manifest: Readonly<CrosswindManifest>,
   ) => Promise<{
     data: T;
     routes?: Readonly<Record<string, PreparedCrosswindRoute<R> | null>>;
@@ -84,7 +85,7 @@ export function crosswindAssets<
   Event extends PublicationIdentity = PublicationIdentity,
 >(
   read: (event: Event) => Promise<CrosswindManifest>,
-  verify: (manifest: CrosswindManifest) => Promise<boolean>,
+  verify: (manifest: Readonly<CrosswindManifest>) => Promise<boolean>,
 ): (event: Event) => Promise<CrosswindAssets>;
 
 /**
@@ -92,7 +93,7 @@ export function crosswindAssets<
  */
 export function verifyCrosswindStylesheet(
   options?: VerifyCrosswindStylesheetOptions,
-): (manifest: CrosswindManifest) => Promise<boolean>;
+): (manifest: Pick<CrosswindManifest, "cssUrl" | "hash">) => Promise<boolean>;
 
 /**
  * Build a `Publications` `prepare(event)` adapter that verifies Crosswind CSS assets via
