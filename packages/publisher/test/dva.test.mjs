@@ -167,8 +167,7 @@ test("a route cannot substitute unverified CSS after preparation", async () => {
     revision: "a",
     action: "publish",
   };
-  const prepare = prepareCrosswindPublication({
-    mode: "route",
+  const options = {
     readManifest: async () => ({
       ...event,
       version: 1,
@@ -183,6 +182,43 @@ test("a route cannot substitute unverified CSS after preparation", async () => {
         "/": { data: {}, assets: { css: { url: "other", hash: sha256("b") } } },
       },
     }),
+  };
+  for (const mode of ["snapshot", "route"]) {
+    const prepare = prepareCrosswindPublication({ ...options, mode });
+    await assert.rejects(prepare(event), /differs from the verified stylesheet/);
+  }
+});
+
+test("a reused manifest cannot change an in-flight verification", async () => {
+  const event = { site: "docs", release: "one", revision: "a", action: "publish" };
+  const cached = {
+    version: 1,
+    site: event.site,
+    release: event.release,
+    contentRevision: "a",
+    cssUrl: "https://css.example.com/a.css",
+    hash: sha256("a"),
+  };
+  const prepare = prepareCrosswindPublication({
+    readManifest: async () => cached,
+    async verify() {
+      cached.contentRevision = "b";
+      cached.cssUrl = "https://css.example.com/b.css";
+      cached.hash = sha256("b");
+      return true;
+    },
+    async prepareData(_event, assets, manifest) {
+      assert.equal(manifest.contentRevision, "a");
+      assert.equal(assets.css.hash, sha256("a"));
+      assert.throws(() => {
+        assets.css.url = "other";
+      }, TypeError);
+      return { data: manifest, routes: { "/old": null, "/new": { data: true } } };
+    },
   });
-  await assert.rejects(prepare(event), /differs from the verified stylesheet/);
+  const result = await prepare(event);
+  assert.equal(result.routes["/old"], null);
+  assert.equal(result.routes["/new"].assets.css.hash, sha256("a"));
+  assert.equal(result.assets.css.url, "https://css.example.com/a.css");
+  assert.equal(result.data.contentRevision, "a");
 });

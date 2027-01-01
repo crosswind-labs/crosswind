@@ -17,7 +17,7 @@ export type AssetPointer = {
 };
 
 export type CrosswindAssets = {
-  css: AssetPointer;
+  readonly css: Readonly<AssetPointer>;
 };
 
 export type PublicationIdentity = {
@@ -63,14 +63,14 @@ export type VerifyCrosswindStylesheetOptions = {
 export type PrepareCrosswindPublicationOptions<T, R = T> = {
   mode?: "snapshot" | "route";
   readManifest: (event: DvaPublicationEvent) => Promise<CrosswindManifest>;
-  verify?: (manifest: CrosswindManifest) => Promise<boolean>;
+  verify?: (manifest: Readonly<CrosswindManifest>) => Promise<boolean>;
   allowedOrigins?: readonly string[];
   fetch?: typeof fetch;
   timeoutMs?: number;
   prepareData: (
     event: DvaPublicationEvent,
     assets: CrosswindAssets,
-    manifest: CrosswindManifest,
+    manifest: Readonly<CrosswindManifest>,
   ) => Promise<{
     data: T;
     routes?: Readonly<Record<string, PreparedCrosswindRoute<R> | null>>;
@@ -85,7 +85,7 @@ export function crosswindAssets<
   Event extends PublicationIdentity = PublicationIdentity,
 >(
   read: (event: Event) => Promise<CrosswindManifest>,
-  verify: (manifest: CrosswindManifest) => Promise<boolean>,
+  verify: (manifest: Readonly<CrosswindManifest>) => Promise<boolean>,
 ): (event: Event) => Promise<CrosswindAssets>;
 
 /**

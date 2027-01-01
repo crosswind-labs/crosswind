@@ -44,11 +44,13 @@ function verifiedStylesheet(read, verify) {
         "Crosswind stylesheet is not ready for this publication.",
       );
     }
-    const manifest = await read(event);
+    // A reader may reuse and update its cached manifest while verification awaits I/O.
+    const manifest = Object.freeze({ ...(await read(event)) });
     const url = parseCssUrl(manifest?.cssUrl);
     if (
       !url ||
-      !SHA256_HEX.test(manifest.hash ?? "") ||
+      !nonempty(manifest.hash) ||
+      !SHA256_HEX.test(manifest.hash) ||
       manifest.version !== 1 ||
       manifest.site !== event.site ||
       manifest.release !== event.release ||
@@ -61,7 +63,9 @@ function verifiedStylesheet(read, verify) {
     }
     return {
       manifest,
-      assets: { css: { url: manifest.cssUrl, hash: manifest.hash } },
+      assets: Object.freeze({
+        css: Object.freeze({ url: manifest.cssUrl, hash: manifest.hash }),
+      }),
     };
   };
 }
@@ -86,7 +90,8 @@ export function verifyCrosswindStylesheet(options = {}) {
 
   return async (manifest) => {
     const url = parseCssUrl(manifest?.cssUrl, options.baseUrl);
-    if (!url || !SHA256_HEX.test(manifest?.hash ?? "")) return false;
+    if (!url || !nonempty(manifest.hash) || !SHA256_HEX.test(manifest.hash))
+      return false;
     if (allowed && !allowed.has(url.origin)) return false;
 
     const response = await http(url, {
@@ -147,8 +152,9 @@ export function prepareCrosswindPublication(options) {
     const { assets, manifest } = await prepareStylesheet(event);
     const payload = await options.prepareData(event, assets, manifest);
 
-    if (mode === "route" && payload.routes) {
-      const routes = Object.create(null);
+    // Snapshot commits can include route updates too.
+    const routes = payload.routes ? Object.create(null) : undefined;
+    if (payload.routes) {
       for (const [path, entry] of Object.entries(payload.routes)) {
         if (entry === null) {
           routes[path] = null;
@@ -164,14 +170,6 @@ export function prepareCrosswindPublication(options) {
           };
         }
       }
-      return {
-        site: event.site,
-        release: event.release,
-        revision: event.revision,
-        data: payload.data,
-        assets,
-        routes,
-      };
     }
 
     return {
@@ -180,7 +178,7 @@ export function prepareCrosswindPublication(options) {
       revision: event.revision,
       data: payload.data,
       assets,
-      ...(payload.routes !== undefined ? { routes: payload.routes } : {}),
+      ...(routes ? { routes } : {}),
     };
   };
 }
