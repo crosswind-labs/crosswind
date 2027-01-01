@@ -26,7 +26,7 @@ function parseCssUrl(value, base) {
  * @param {(event: import("./dva.d.ts").PublicationIdentity) => Promise<import("./dva.d.ts").CrosswindManifest>} read
  * @param {(manifest: import("./dva.d.ts").CrosswindManifest) => Promise<boolean>} verify
  */
-export function crosswindAssets(read, verify) {
+function verifiedStylesheet(read, verify) {
   if (typeof read !== "function") {
     throw new TypeError("crosswindAssets requires a manifest reader function.");
   }
@@ -59,8 +59,16 @@ export function crosswindAssets(read, verify) {
         "Crosswind stylesheet is not ready for this publication.",
       );
     }
-    return { css: { url: manifest.cssUrl, hash: manifest.hash } };
+    return {
+      manifest,
+      assets: { css: { url: manifest.cssUrl, hash: manifest.hash } },
+    };
   };
+}
+
+export function crosswindAssets(read, verify) {
+  const prepare = verifiedStylesheet(read, verify);
+  return async (event) => (await prepare(event)).assets;
 }
 
 /**
@@ -118,7 +126,7 @@ export function prepareCrosswindPublication(options) {
       fetch: options.fetch,
       timeoutMs: options.timeoutMs,
     });
-  const prepareAssets = crosswindAssets(options.readManifest, verify);
+  const prepareStylesheet = verifiedStylesheet(options.readManifest, verify);
 
   return async (event) => {
     if (
@@ -136,8 +144,8 @@ export function prepareCrosswindPublication(options) {
       };
     }
 
-    const assets = await prepareAssets(event);
-    const payload = await options.prepareData(event, assets);
+    const { assets, manifest } = await prepareStylesheet(event);
+    const payload = await options.prepareData(event, assets, manifest);
 
     if (mode === "route" && payload.routes) {
       const routes = Object.create(null);
@@ -145,10 +153,14 @@ export function prepareCrosswindPublication(options) {
         if (entry === null) {
           routes[path] = null;
         } else {
+          const css = entry.assets?.css;
+          if (css && (css.url !== assets.css.url || css.hash !== assets.css.hash)) {
+            throw new Error("Route CSS differs from the verified stylesheet.");
+          }
           routes[path] = {
             ...entry,
             revision: entry.revision ?? event.revision,
-            assets: entry.assets ?? assets,
+            assets: { ...entry.assets, ...assets },
           };
         }
       }

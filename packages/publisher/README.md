@@ -119,3 +119,9 @@ The tests sign a PUT with the AWS SDK against an HTTP fixture.
 The tests do not need cloud credentials.
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+## DVA publication
+
+Use `prepareCrosswindPublication` from `@crosswindcss/publisher/dva` with a revision-specific manifest reader. Its `prepareData(event, assets, manifest)` callback receives the verified manifest for that event. Keep the manifest in the returned payload if a page needs it. A shared variable can mix up concurrent revisions.
+
+Each route inherits the verified CSS alongside any other assets it supplies. A conflicting CSS pointer rejects preparation. Route deletions and unpublishes need no stylesheet.
