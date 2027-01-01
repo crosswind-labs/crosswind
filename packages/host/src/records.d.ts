@@ -29,6 +29,7 @@ export interface EnvironmentWithCredentials extends Environment {
     token: string;
     storage: StorageConfiguration;
     contentHeaders?: Record<string, string>;
+    wordpressInventory?: boolean;
   };
 }
 export interface Release {

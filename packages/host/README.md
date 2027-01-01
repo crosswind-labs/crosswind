@@ -42,6 +42,34 @@ the original runtime directory before deployment.
 
 Site IDs can be nonempty strings or positive safe integers. Numeric provider IDs keep their numeric type in HTTP invalidation requests. Provider-specific setup and document traversal stay in adapters.
 
+## Incremental WordPress reads
+
+If your parser can process each post independently, enable
+[incremental catalogs](https://github.com/crosswind-labs/crosswind/blob/main/packages/wordpress/INCREMENTAL.md)
+in WordPress. Set `"wordpressInventory": true` on that environment in the
+configuration you pass to `crosswind-host apply`. New environments default
+to full reads. On update, omitting the flag keeps the current setting.
+Set it to `false` to resume full reads.
+
+The built-in HTTP adapter fetches the whole inventory on the first read.
+On later saves it can request just the changed posts and removals. Your
+selector and compiler still receive a complete snapshot. The ordinary
+portable compiler release works unchanged.
+
+Each process caches up to 32 inventories with a combined limit of 16 MiB
+of serialized documents. A restart, eviction or gap in the WordPress
+journal causes a full read. If a patch fails validation, Host asks once
+for a full snapshot. Each response and the reconstructed inventory must
+fit in 4 MiB. The inventory can contain at most 100,000 documents.
+
+### Concurrent saves
+
+To compile two environments at once, set `"slots": 2` at the top level
+of the Host configuration, apply it and restart the serving process.
+The default is one slot. Choose a value from 1 to 32 that fits the CPU
+and memory available to your compiler threads. Jobs for the same
+environment still run one at a time.
+
 ## Publication and trust
 
 A job uploads immutable CSS and fetches its public URL before committing the manifest. Set `storage.url` to the public asset base, including when you supply your own disk. The host checks the origin against this setting and rejects redirects. The response must have status 200, a `text/css` media type, the expected byte count and the expected SHA-256 digest. A failed check leaves the old pointer in place.

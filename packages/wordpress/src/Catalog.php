@@ -72,6 +72,7 @@ class Catalog
   public function managed(string $apiUrl, string $org, string $environment, string $contentToken, string $expectedHomeUrl, bool $allowLocalHttp = false): self
   {
     $this->assertConfigurable();
+    if ($this->changes) throw new \LogicException('Choose delivery before configuring incremental inventory.');
     foreach ([$org, $environment] as $identifier) {
       if (!preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/D', $identifier)) throw new \InvalidArgumentException('Invalid managed scope.');
     }
@@ -104,8 +105,10 @@ class Catalog
   public function incremental(string $schema): self
   {
     $this->assertConfigurable();
-    if ($this->managed === null) throw new \LogicException('Configure managed delivery first.');
-    $this->changes = new InventoryChanges($schema, get_current_blog_id());
+    if ($this->managed === null && !$this->publishing) {
+      throw new \LogicException('Configure managed delivery or self-hosted publishing first.');
+    }
+    $this->changes = new InventoryChanges($schema, get_current_blog_id(), $this->managed === null);
     return $this;
   }
 
@@ -165,6 +168,9 @@ class Catalog
     $this->assertSite();
     if ($this->registered) return $this;
     if ($this->inventory !== null) $this->assertInventorySite();
+    if ($this->changes && $this->managed === null && !$this->publishing) {
+      throw new \LogicException('Self-hosted incremental inventory requires publishing.');
+    }
     if ($this->publishing && $this->catalogRoute !== '/catalog') {
       throw new \LogicException('The self-hosted publisher owns the original catalog.');
     }
@@ -665,7 +671,7 @@ class Catalog
 
   private function tracksSequence(): bool
   {
-    return $this->managed !== null || $this->inventory !== null;
+    return $this->managed !== null || $this->inventory !== null || $this->changes !== null;
   }
 
   private function initializeRevision(string $key, string $initial): void
@@ -735,10 +741,10 @@ class Catalog
     if (!$result) throw new \RuntimeException('The source sequence could not be advanced.');
   }
 
-  /** After a database restore, choose a sequence above the cloud's accepted sequence. */
+  /** After a database restore, choose a sequence above the last accepted sequence. */
   public function resync(int $minimumSequence): void
   {
-    if ($this->managed === null || $minimumSequence < 1 || $minimumSequence >= self::MAX_SEQUENCE) throw new \InvalidArgumentException('A managed connection and valid minimum sequence are required.');
+    if (($this->managed === null && !$this->changes) || $minimumSequence < 1 || $minimumSequence >= self::MAX_SEQUENCE) throw new \InvalidArgumentException('Configure managed delivery or incremental inventory and use a valid minimum sequence.');
     $this->advanceSequence($minimumSequence);
     $this->queueNotification();
   }

@@ -5,9 +5,9 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Worker } from "node:worker_threads";
 import { SqliteDatabase } from "./database.mjs";
-import { PlatformRepository } from "./repository.mjs";
+import { PlatformRepository, compilerSlots } from "./repository.mjs";
 import { LocalArtifactStore } from "./artifacts.mjs";
-import { compileDeadline, HttpContentSource, HttpManifestStore, Platform, QueueBusyError } from "./platform.mjs";
+import { compileDeadline, HttpManifestStore, Platform, QueueBusyError } from "./platform.mjs";
 import { SecretVault, equalSecret, identifier } from "./security.mjs";
 import { deliveryFor } from "./delivery.mjs";
 
@@ -76,6 +76,7 @@ async function atomicJson(file, value) {
 export class CssHost {
   #draining;
   #again = false;
+  #rescan;
   #timer;
   #server;
   #stop = new AbortController();
@@ -118,7 +119,7 @@ export class CssHost {
       compiler: compiler ?? new ThreadCompiler(),
       compileTimeoutMs,
       queue: { dispatch: async () => this.wake() },
-      source: source ?? ((environment) => new HttpContentSource(environment, { fetch: fetcher })),
+      source,
       manifests: manifests ?? ((environment) => new HttpManifestStore(environment, { fetch: fetcher })),
       disk,
       fetch: fetcher,
@@ -134,6 +135,7 @@ export class CssHost {
   async apply(value) {
     const settings = await CssHost.settings(this.data);
     const compileTimeoutMs = compileDeadline(value.compileTimeoutMs ?? this.platform.compileTimeoutMs);
+    const slots = compilerSlots(value.slots === undefined ? this.repository.slots : value.slots);
     const agency = identifier(value.agency);
     if (settings.agency && settings.agency !== agency)
       throw new Error(`This host belongs to agency ${settings.agency}.`);
@@ -152,10 +154,12 @@ export class CssHost {
       ...settings,
       agency,
       compileTimeoutMs,
+      slots,
       port: value.port ?? settings.port ?? 4919,
       bind: value.bind ?? settings.bind ?? "127.0.0.1",
       connectors,
     });
+    this.repository.slots = slots;
     this.platform.compileTimeoutMs = compileTimeoutMs;
     return {
       agency,
@@ -295,41 +299,64 @@ export class CssHost {
   wake() {
     if (this.#server && !this.#stop.signal.aborted) void this.drain();
   }
+  #requestScan() {
+    this.#again = true;
+    this.#rescan?.();
+  }
   drain() {
-    if (this.#draining) {
-      this.#again = true;
-      return this.#draining;
-    }
-    this.#draining = this.#runReady();
+    if (this.#draining) this.#requestScan();
+    else this.#draining = this.#runReady();
     return this.#draining;
   }
   async #runReady() {
+    // A save can arrive while another environment is compiling. Fill spare
+    // slots immediately, while the repository still fences every claim.
+    const active = new Map();
+    const deferred = new Set();
     try {
       do {
         this.#again = false;
-        for (const { id } of await this.repository.ready(10)) {
-          if (this.#stop.signal.aborted) break;
-          try {
-            const result = await this.platform.run(id, { signal: this.#stop.signal });
-            this.log(
-              JSON.stringify({
-                event: "job",
-                id,
-                state: result.state,
-                ...(result.manifest
-                  ? { release: result.manifest.release, hash: result.manifest.hash, bytes: result.manifest.bytes }
-                  : {}),
-              }),
-            );
-          } catch (error) {
-            if (!(error instanceof QueueBusyError))
-              this.log(JSON.stringify({ event: "retry", id, error: error.message }));
+        const slots = this.repository.slots;
+        if (active.size < slots) {
+          for (const { id, environment_id } of await this.repository.ready(slots + 10)) {
+            if (this.#stop.signal.aborted || active.size >= slots) break;
+            if (active.has(environment_id) || deferred.has(id)) continue;
+            const task = this.#runJob(id)
+              .catch((error) => {
+                // Avoid a tight loop on another process's lease or a failed claim.
+                deferred.add(id);
+                if (!(error instanceof QueueBusyError))
+                  this.log(JSON.stringify({ event: "retry", id, error: error.message }));
+              })
+              .finally(() => {
+                active.delete(environment_id);
+                this.#requestScan();
+              });
+            active.set(environment_id, task);
           }
+        }
+        if (active.size && !this.#again && !this.#stop.signal.aborted) {
+          await new Promise((resolve) => { this.#rescan = resolve; });
+          this.#rescan = undefined;
         }
       } while (this.#again && !this.#stop.signal.aborted);
     } finally {
+      if (active.size) await Promise.allSettled(active.values());
       this.#draining = undefined;
     }
+  }
+  async #runJob(id) {
+    const result = await this.platform.run(id, { signal: this.#stop.signal });
+    this.log(
+      JSON.stringify({
+        event: "job",
+        id,
+        state: result.state,
+        ...(result.manifest
+          ? { release: result.manifest.release, hash: result.manifest.hash, bytes: result.manifest.bytes }
+          : {}),
+      }),
+    );
   }
 
   async listen({ port, bind } = {}) {

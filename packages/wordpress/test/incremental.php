@@ -19,6 +19,7 @@ function wp_cache_delete(...$args) {}
 function wp_cache_get(...$args) { return false; }
 function wp_json_encode($value) { return json_encode($value); }
 function wp_next_scheduled(...$args) { return true; }
+function add_filter(...$args) {}
 function add_action($hook, $callback, ...$args) { $GLOBALS['actions'][$hook] = $callback; }
 function register_rest_route($namespace, $path, $route) { $GLOBALS['routes'][$path] = $route; }
 function add_option($name, $value, ...$rest) { $GLOBALS['options'][$name] ??= $value; }
@@ -53,7 +54,7 @@ $wpdb = new class {
   public function prepare($sql, ...$args) { return $args; }
   public function get_var($args) { return $GLOBALS['options'][$args[0]] ?? null; }
   public function query($args) {
-    if ($args[0] === 'crosswind_managed_sequence') {
+    if (in_array($args[0], ['crosswind_managed_sequence', 'crosswind_inventory_sequence'], true)) {
       $GLOBALS['options'][$args[0]] ??= $args[1];
       return 1;
     }
@@ -217,4 +218,27 @@ foreach ([fn() => $connection()->inventory()->styleInventory(), fn() => $connect
     check(str_contains($expected->getMessage(), 'Choose'), 'Expected an explicit projection conflict.');
   }
 }
+// Standalone Host keeps the existing event, revision and manifest contract.
+$managedSequence = get_option('crosswind_managed_sequence');
+$managedSlots = array_filter($options, fn($key) => str_starts_with($key, 'crosswind_inventory_change_'), ARRAY_FILTER_USE_KEY);
+$host = Catalog::make()->site('example')->token(str_repeat('k', 48))
+  ->workerUrl('https://host.example.org/api/events/team/blog')->publishing()
+  ->incremental('theme-1')->styleInventory()->blockParser(static fn($p) => $blocks)->register();
+$actions['rest_api_init']();
+$full = readInventory();
+check($full->data['publishing'] && $full->data['contentRevision'] === 'inventory-1', 'Host owns this revision');
+check(isset($routes['/catalog/manifest']), 'Host commits manifests through the catalog');
+$host->changed(2);
+$delta = readInventory(baseOf($full));
+check($delta->data['snapshot']['contentRevision'] === 'inventory-2', 'Host delta advances the revision');
+check(array_column($delta->data['snapshot']['documents'], 'id') === [2], 'Host reparses only the changed post');
+$posts[2]->post_status = 'draft';
+$host->changed(2);
+$removed = readInventory(baseOf($delta));
+check($removed->data['removed'] === [2], 'Host removes drafts');
+check(isset(readInventory(null, false)->data['documents']), 'old workers keep full reads');
+$host->resync(100);
+check(isset(readInventory(baseOf($removed))->data['documents']), 'resync forces a full inventory');
+check(get_option('crosswind_managed_sequence') === $managedSequence, 'Host does not advance Cloud');
+check($managedSlots === array_filter($options, fn($key) => str_starts_with($key, 'crosswind_inventory_change_'), ARRAY_FILTER_USE_KEY), 'Host and Cloud journals are isolated');
 echo "Incremental inventory tests passed.\n";

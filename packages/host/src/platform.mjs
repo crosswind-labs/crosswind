@@ -7,7 +7,7 @@ import {
 import { SupersededError, LeaseLostError } from "./repository.mjs";
 import { validatePackage } from "./artifacts.mjs";
 import { equalSecret, siteIdentifier } from "./security.mjs";
-import { HttpContentSource, HttpManifestStore } from "./content-source.mjs";
+import { httpContentSources, HttpManifestStore } from "./content-source.mjs";
 import { StyleCache, styleKey } from "./style-cache.mjs";
 import { verifyPublicCss } from "./public-css.mjs";
 import { deliveryFor, samePublication } from "./delivery.mjs";
@@ -79,7 +79,7 @@ export class Platform {
     compiler,
     queue = new LocalQueue(),
     fetch: fetcher = fetch,
-    source = (env) => new HttpContentSource(env),
+    source = httpContentSources(fetcher),
     manifests = (env) => new HttpManifestStore(env),
     disk = (config) =>
       Storage.make().configure("assets", config).disk("assets"),

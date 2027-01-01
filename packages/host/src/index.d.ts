@@ -122,7 +122,7 @@ export class PlatformRepository {
   ): Promise<void>;
   recordEvent(agency: string, job: string, phase: string, detail: string): Promise<void>;
   enqueue(agency: string, environment: string): Promise<string[]>;
-  ready(limit?: number): Promise<{ id: string }[]>;
+  ready(limit?: number): Promise<{ id: string; environment_id: string }[]>;
   claim(id: string): Promise<ClaimResult>;
   assertCurrent(id: string, owner: string): Promise<void>;
   progress(claim: ClaimedJob, phase: string, detail: string): Promise<void>;
@@ -220,7 +220,7 @@ export interface IntegrationEnvironment {
   project: string;
   site_id: string | number;
   content_url: string;
-  credentials: { token: string; contentHeaders?: Record<string, string> };
+  credentials: { token: string; contentHeaders?: Record<string, string>; wordpressInventory?: boolean };
 }
 export class HttpContentSource implements ContentSource {
   constructor(environment: IntegrationEnvironment, options?: { fetch?: typeof fetch });

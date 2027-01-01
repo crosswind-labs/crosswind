@@ -71,10 +71,11 @@ each post, including referenced patterns. In inventory mode, return a list
 of parsed blocks with `blockName`, `attrs` and `innerBlocks`, or the
 corresponding `name`, `attrs` and `children` shape.
 
-## Register a managed source
+Both self-hosted Host and managed sites can use
+[incremental catalogs](INCREMENTAL.md) to reparse only the posts affected
+by a save. Test the projection on staging first.
 
-Large staging sites can opt into [incremental managed catalogs](INCREMENTAL.md)
-to reparse only the posts affected by a save.
+## Register a managed source
 
 The cloud dashboard is CMS-neutral. Install this Composer library in your own
 WordPress deployment and register it in your bootstrap:

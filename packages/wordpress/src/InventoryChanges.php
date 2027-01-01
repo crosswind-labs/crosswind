@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Crosswind\WordPress;
 
 /**
- * A bounded journal for one managed WordPress blog. Each slot names a post,
+ * A bounded journal for one WordPress catalog. Each slot names a post,
  * never a post body. A missing or overwritten slot requires a complete read.
  */
 final class InventoryChanges
@@ -12,7 +12,7 @@ final class InventoryChanges
   private const WINDOW = 64;
   private const PREFIX = 'crosswind_inventory_change_';
 
-  public function __construct(private string $schema, private int $blog) {
+  public function __construct(private string $schema, private int $blog, private bool $selfHosted = false) {
     if (!preg_match('/^[A-Za-z0-9_-]{1,96}$/D', $schema)) {
       throw new \InvalidArgumentException('Provide a stable inventory schema identifier.');
     }
@@ -35,13 +35,15 @@ final class InventoryChanges
     $this->assertBlog();
     sort($types, SORT_STRING);
     $inputs = [$site, $this->blog, home_url(), $types, $publishing, $this->schema];
+    if ($this->selfHosted) $inputs[] = 'self-hosted';
     if ($projection !== null) $inputs[] = $projection;
     return hash('sha256', json_encode($inputs, JSON_THROW_ON_ERROR));
   }
 
-  private static function slot(int $sequence): string
+  private function slot(int $sequence): string
   {
-    return self::PREFIX . ($sequence % self::WINDOW);
+    // The two catalogs can be registered together and advance independently.
+    return ($this->selfHosted ? 'crosswind_host_change_' : self::PREFIX) . ($sequence % self::WINDOW);
   }
 
   public function record(int $before, int $after, int $postId, string $scope, ?object $post): void
@@ -56,7 +58,7 @@ final class InventoryChanges
     // Unknown deletions and shared content deliberately leave a gap.
     if (($post->ID ?? null) !== $postId || !is_string($type) || $type === ''
       || in_array($type, ['wp_block', 'wp_template', 'wp_template_part', 'template-partial', 'attachment', 'wp_navigation'], true)) return;
-    update_option(self::slot($after), "$scope.$after.$postId", false);
+    update_option($this->slot($after), "$scope.$after.$postId", false);
   }
 
   /** @return list<int>|null */
@@ -69,7 +71,7 @@ final class InventoryChanges
     if ($from >= $current || $current - $from > self::WINDOW) return null;
     global $wpdb;
     $slots = [];
-    for ($i = $from + 1; $i <= $current; ++$i) $slots[self::slot($i)] = $i;
+    for ($i = $from + 1; $i <= $current; ++$i) $slots[$this->slot($i)] = $i;
     // Read the whole range together, bypassing the request's option cache.
     $params = implode(',', array_fill(0, count($slots), '%s'));
     $rows = $wpdb->get_results($wpdb->prepare(

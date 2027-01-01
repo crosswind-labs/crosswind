@@ -9,6 +9,18 @@ function enabledFlag(value, fallback) {
   return Number(value);
 }
 
+export function compilerSlots(value) {
+  if (!Number.isInteger(value) || value < 1 || value > 32)
+    throw new Error("Compiler slots must be 1–32.");
+  return value;
+}
+
+function inventoryOption(value) {
+  if (value === undefined) return {};
+  if (typeof value !== "boolean") throw new TypeError("wordpressInventory must be a boolean.");
+  return { wordpressInventory: value };
+}
+
 const parseJob = (row) =>
   row && {
     ...row,
@@ -30,8 +42,7 @@ export class PlatformRepository {
   ) {
     Object.assign(this, { database, vault, local, slots, leaseMs, clock });
     this.#storageDrivers = new Set(storageDrivers.map(identifier));
-    if (!Number.isInteger(slots) || slots < 1 || slots > 32)
-      throw new Error("Compiler slots must be 1–32.");
+    compilerSlots(slots);
     if (!Number.isSafeInteger(leaseMs) || leaseMs < 1000)
       throw new Error("Compiler leases must last at least one second.");
   }
@@ -95,6 +106,7 @@ export class PlatformRepository {
     const credentials = this.vault.seal({
       token,
       storage,
+      ...inventoryOption(value.wordpressInventory),
       ...(this.local && value.contentHeaders
         ? { contentHeaders: value.contentHeaders }
         : {}),
@@ -225,7 +237,7 @@ export class PlatformRepository {
         endpoint(value.contentUrl, this),
         siteIdentifier(value.siteId),
         endpoint(value.frontendUrl, this),
-        this.vault.seal({ ...current.credentials, token, storage }),
+        this.vault.seal({ ...current.credentials, token, storage, ...inventoryOption(value.wordpressInventory) }),
         enabledFlag(value.enabled, null),
         agency,
         value.id,
@@ -360,7 +372,7 @@ export class PlatformRepository {
   }
   async ready(limit = 50) {
     return this.database.query(
-      "SELECT id FROM jobs WHERE (status='queued' AND available_at<=$1) OR (status='running' AND lease_until<=$2) ORDER BY updated_at LIMIT $3",
+      "SELECT id,environment_id FROM jobs WHERE (status='queued' AND available_at<=$1) OR (status='running' AND lease_until<=$2) ORDER BY updated_at LIMIT $3",
       [this.clock(), this.clock(), limit],
     );
   }

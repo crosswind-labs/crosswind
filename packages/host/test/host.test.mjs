@@ -334,3 +334,53 @@ test("operator status detects catalog drift independently of worker health", asy
   manifests.clear();
   assert.equal((await host.status()).publications[0].state, "manifest_unavailable");
 });
+
+test("operator settings preserve opt-in inventory and validate the slot budget", async (t) => {
+  const { host, data, applied } = await fixture(t, { listen: false });
+  const env = { ...applied.environments[0], contentUrl: (await host.repository.environment("agency", "demo-staging")).content_url };
+  const read = async () => (await host.repository.environment("agency", env.id, { secrets: true })).credentials;
+  assert.equal((await read()).wordpressInventory, undefined);
+  assert.equal(host.repository.slots, 1);
+  await assert.rejects(host.apply({ agency: "agency", slots: 0 }), /slots/);
+  await assert.rejects(host.apply({ agency: "agency", slots: 33 }), /slots/);
+  await assert.rejects(host.apply({ agency: "agency", environments: [{ ...env, wordpressInventory: "false" }] }), /boolean/);
+  await host.apply({ agency: "agency", slots: 2, environments: [{ ...env, wordpressInventory: true }] });
+  await host.apply({ agency: "agency", environments: [env] });
+  assert.equal((await read()).wordpressInventory, true);
+  assert.equal((await CssHost.settings(data)).slots, 2);
+  await host.apply({ agency: "agency", environments: [{ ...env, wordpressInventory: false }] });
+  assert.equal((await read()).wordpressInventory, false);
+});
+
+test("a new environment can start during a save without overlapping jobs on the same site", { timeout: 5000 }, async (t) => {
+  const { host } = await fixture(t, { listen: false });
+  await host.apply({ agency: "agency", slots: 2 });
+  const started = [];
+  const running = new Map();
+  const jobs = new Map([["a1", "a"], ["a2", "a"]]);
+  host.repository.ready = async () => [...jobs].map(([id, environment_id]) => ({ id, environment_id }));
+  host.platform.run = async (id) => {
+    started.push(id);
+    await new Promise(resolve => running.set(id, resolve));
+    jobs.delete(id);
+    return { state: "succeeded" };
+  };
+  const tick = () => new Promise(resolve => setImmediate(resolve));
+  const drain = host.drain();
+  await tick();
+  assert.deepEqual(started, ["a1"]);
+  jobs.set("b1", "b");
+  jobs.set("c1", "c");
+  assert.equal(host.drain(), drain);
+  await tick();
+  assert.deepEqual(started, ["a1", "b1"]);
+  running.get("b1")();
+  await tick();
+  assert.deepEqual(started, ["a1", "b1", "c1"]);
+  running.get("a1")();
+  await tick();
+  assert.deepEqual(started, ["a1", "b1", "c1", "a2"]);
+  running.get("c1")();
+  running.get("a2")();
+  await drain;
+});

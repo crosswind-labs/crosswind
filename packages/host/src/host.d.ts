@@ -29,6 +29,7 @@ export type HostEnvironment = {
   contentUrl: string;
   /** Extra HTTP headers for a local integration, sealed with its credentials. */
   contentHeaders?: Record<string, string>;
+  wordpressInventory?: boolean;
   frontendUrl: string;
   /** Omit to keep the stored token. */
   token?: string;
@@ -40,6 +41,8 @@ export type HostEnvironment = {
 export type HostConfiguration = {
   agency: string;
   agencyName?: string;
+  /** Concurrent jobs in distinct environments, from 1 to 32. Default 1. */
+  slots?: number;
   port?: number;
   compileTimeoutMs?: number;
   bind?: string;
